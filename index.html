@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seminary Digital Theological Library</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- JSON-LD Structured Metadata -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "DigitalDocumentLibrary",
+    "name": "Seminary Theological Digital Repository",
+    "description": "Digital library catalog serving faculty, seminarians, and staff."
+  }
+  </script>
+
+  <style>
+    :root {
+      --teal-deep: #124e58;
+      --teal-bright: #1b7a70;
+      --stone: #efece3;
+      --stone-light: #f8f6f0;
+      --gold: #b98b3e;
+      --ink: #16211f;
+      --slate: #6e7378;
+      --danger: #b91c1c;
+      --line: rgba(22, 33, 31, 0.12);
+      --shadow: 0 10px 30px rgba(18, 78, 88, 0.1);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--stone);
+      color: var(--ink);
+      font-family: 'Work Sans', sans-serif;
+      line-height: 1.5;
+    }
+    header {
+      background: var(--teal-deep);
+      color: var(--stone-light);
+      padding: 1.25rem 2rem;
+      border-bottom: 3px solid var(--gold);
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .brand h1 { font-family: 'Fraunces', serif; font-size: 1.35rem; color: var(--stone-light); }
+    .brand span {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .btn-header {
+      background: var(--gold);
+      color: var(--ink);
+      font-family: 'Work Sans', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 0.6rem 1.1rem;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: background 0.15s ease;
+    }
+    .btn-header:hover { background: #cf9e4a; }
+    .btn-outline-header {
+      background: transparent;
+      color: var(--stone-light);
+      border: 1px solid rgba(248, 246, 240, 0.4);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.75rem;
+      padding: 0.55rem 0.85rem;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .btn-outline-header:hover { background: rgba(255, 255, 255, 0.1); }
+
+    .container { max-width: 1200px; margin: 2rem auto; padding: 0 1.5rem; }
+    
+    /* Search and Filter Strip */
+    .controls {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+      align-items: center;
+    }
+    .search-bar {
+      flex: 1 1 280px;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      background: var(--stone-light);
+    }
+    .search-bar:focus { outline: 2px solid var(--gold); }
+    .filter-btn {
+      background: var(--stone-light);
+      border: 1px solid var(--line);
+      padding: 0.6rem 1rem;
+      border-radius: 20px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .filter-btn.active {
+      background: var(--teal-deep);
+      color: var(--stone-light);
+      border-color: var(--teal-deep);
+    }
+
+    /* Book Cards Grid */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+    .book-card {
+      background: var(--stone-light);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+      position: relative;
+      transition: transform 0.2s ease;
+    }
+    .book-card:hover { transform: translateY(-3px); }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.4rem;
+    }
+    .book-tag {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: var(--teal-bright);
+      font-weight: 600;
+    }
+    .btn-delete-card {
+      background: none;
+      border: none;
+      color: var(--slate);
+      font-size: 1.1rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 2px;
+    }
+    .btn-delete-card:hover { color: var(--danger); }
+    .book-title {
+      font-family: 'Fraunces', serif;
+      font-size: 1.15rem;
+      color: var(--teal-deep);
+      margin-bottom: 0.35rem;
+    }
+    .book-author { font-size: 0.9rem; color: var(--slate); margin-bottom: 1rem; }
+    .book-meta {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--slate);
+      border-top: 1px solid var(--line);
+      padding-top: 0.75rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+    }
+    .btn-group { display: flex; gap: 0.5rem; }
+    .btn {
+      flex: 1;
+      padding: 0.6rem;
+      border: none;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+    }
+    .btn-read { background: var(--teal-deep); color: var(--stone-light); }
+    .btn-read:hover { background: var(--teal-bright); }
+    .btn-download { background: transparent; border: 1px solid var(--ink); color: var(--ink); }
+    .btn-download:hover { background: var(--ink); color: var(--stone-light); }
+
+    /* Modals */
+    dialog.reader-modal {
+      width: 90vw;
+      max-width: 1100px;
+      height: 88vh;
+      margin: auto;
+      border: none;
+      border-radius: 8px;
+      background: var(--ink);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    dialog.add-modal {
+      width: 90vw;
+      max-width: 540px;
+      margin: auto;
+      border: none;
+      border-radius: 8px;
+      background: var(--stone-light);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.35);
+      padding: 2rem;
+    }
+    dialog::backdrop {
+      background: rgba(18, 78, 88, 0.75);
+      backdrop-filter: blur(4px);
+    }
+    .modal-bar {
+      background: var(--teal-deep);
+      color: var(--stone-light);
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-bar h3 { font-family: 'Fraunces', serif; font-size: 1.05rem; }
+    .btn-close {
+      background: var(--gold);
+      border: none;
+      color: var(--ink);
+      font-weight: 700;
+      padding: 0.35rem 0.85rem;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    .iframe-wrapper { flex: 1; width: 100%; height: 100%; }
+    .iframe-wrapper iframe { width: 100%; height: 100%; border: none; }
+
+    /* Form Styles inside Add Modal */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 1rem;
+    }
+    .form-group label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: var(--teal-deep);
+      margin-bottom: 0.35rem;
+    }
+    .form-group input, .form-group select {
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      font-family: 'Work Sans', sans-serif;
+      font-size: 0.92rem;
+      background: var(--stone);
+    }
+    .form-group input:focus, .form-group select:focus {
+      outline: 2px solid var(--gold);
+      background: #ffffff;
+    }
+    .form-hint {
+      font-size: 0.75rem;
+      color: var(--slate);
+      margin-top: 0.25rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>Seminary Faculty &amp; Staff Repository</h1>
+        <span>Digital Book &amp; Research Portal</span>
+      </div>
+      <div class="header-actions">
+        <button class="btn-header" id="openAddModalBtn">+ Add New Book</button>
+        <button class="btn-outline-header" id="resetDefaultBtn">Reset Defaults</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Controls -->
+    <div class="controls">
+      <input type="text" id="searchInput" class="search-bar" placeholder="Search by title, author, category, or language...">
+      <button class="filter-btn active" data-category="ALL">All Categories</button>
+      <button class="filter-btn" data-category="Theology">Systematic Theology</button>
+      <button class="filter-btn" data-category="History">Church History</button>
+      <button class="filter-btn" data-category="Pastoral">Pastoral Ministry</button>
+      <button class="filter-btn" data-category="Languages">Biblical Languages</button>
+    </div>
+
+    <!-- Dynamic Book Cards -->
+    <div class="catalog-grid" id="catalogGrid"></div>
+  </main>
+
+  <!-- ADD BOOK MODAL -->
+  <dialog id="addBookModal" class="add-modal">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+      <h3 style="font-family: 'Fraunces', serif; color: var(--teal-deep); font-size: 1.3rem;">Add Book to Repository</h3>
+      <button class="btn-delete-card" id="closeAddModalBtn" style="font-size: 1.5rem;">&times;</button>
+    </div>
+
+    <form id="addBookForm">
+      <div class="form-group">
+        <label for="bookDriveInput">Google Drive Link or File ID *</label>
+        <input type="text" id="bookDriveInput" required placeholder="Paste full share link or File ID">
+        <span class="form-hint">E.g., https://drive.google.com/file/d/1A2B3C.../view?usp=sharing</span>
+      </div>
+
+      <div class="form-group">
+        <label for="bookTitle">Book Title *</label>
+        <input type="text" id="bookTitle" required placeholder="e.g. Systematic Theology">
+      </div>
+
+      <div class="form-group">
+        <label for="bookAuthor">Author / Editor *</label>
+        <input type="text" id="bookAuthor" required placeholder="e.g. Wayne Grudem">
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+        <div class="form-group">
+          <label for="bookCategory">Academic Track *</label>
+          <select id="bookCategory" required>
+            <option value="Theology">Systematic Theology</option>
+            <option value="History">Church History</option>
+            <option value="Pastoral">Pastoral Ministry</option>
+            <option value="Languages">Biblical Languages</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="bookLanguage">Language</label>
+          <input type="text" id="bookLanguage" placeholder="e.g. English, Amharic" value="English">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="bookPages">Page Count / Edition</label>
+        <input type="text" id="bookPages" placeholder="e.g. 540 pages">
+      </div>
+
+      <button type="submit" class="btn btn-read" style="width: 100%; padding: 0.75rem; font-size: 0.95rem; margin-top: 0.5rem;">
+        Save Book to Catalog
+      </button>
+    </form>
+  </dialog>
+
+  <!-- PDF EMBEDDED READER MODAL -->
+  <dialog id="readerModal" class="reader-modal">
+    <div class="modal-bar">
+      <h3 id="modalBookTitle">Reading Document</h3>
+      <button class="btn-close" id="closeModalBtn">Close Reader</button>
+    </div>
+    <div class="iframe-wrapper">
+      <iframe id="pdfFrame" src="" allow="autoplay"></iframe>
+    </div>
+  </dialog>
+
+  <script>
+    const STORAGE_KEY = "SEMINARY_LIBRARY_BOOKS_V2";
+
+    const DEFAULT_BOOKS = [
+      {
+        id: "bk-01",
+        title: "Systematic Theology: Biblical Doctrine",
+        author: "Wayne Grudem",
+        category: "Theology",
+        pages: "1,290 pages",
+        language: "English",
+        driveId: "1pMpTkbIRmikt8U-8NjvtgTbkIVrbwwUs"
+      },
+      {
+        id: "bk-02",
+        title: "Church History in Plain Language",
+        author: "Bruce L. Shelley",
+        category: "History",
+        pages: "560 pages",
+        language: "English",
+        driveId: "1pMpTkbIRmikt8U-8NjvtgTbkIVrbwwUs"
+      },
+      {
+        id: "bk-03",
+        title: "Pastoral Leadership in the Local Church",
+        author: "Paul D. Tripp",
+        category: "Pastoral",
+        pages: "310 pages",
+        language: "Amharic & English",
+        driveId: "1pMpTkbIRmikt8U-8NjvtgTbkIVrbwwUs"
+      },
+      {
+        id: "bk-04",
+        title: "Basics of Biblical Hebrew Grammar",
+        author: "Gary D. Pratico",
+        category: "Languages",
+        pages: "480 pages",
+        language: "Hebrew/English",
+        driveId: "1pMpTkbIRmikt8U-8NjvtgTbkIVrbwwUs"
+      }
+    ];
+
+    // Load from localStorage or use defaults
+    function loadBooks() {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        try { return JSON.parse(stored); } catch(e) { console.error(e); }
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_BOOKS));
+    }
+
+    function saveBooks(books) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+    }
+
+    let booksDatabase = loadBooks();
+
+    // Helper: Extracts clean Google Drive File ID from full link or raw string
+    function extractDriveId(input) {
+      input = input.trim();
+      const match = input.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (match && match[1]) {
+        return match[1];
+      }
+      const idParam = input.match(/id=([a-zA-Z0-9_-]+)/);
+      if (idParam && idParam[1]) {
+        return idParam[1];
+      }
+      return input; // return as-is if user pasted raw ID
+    }
+
+    // Render Catalog
+    const catalogGrid = document.getElementById('catalogGrid');
+    const searchInput = document.getElementById('searchInput');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    let activeCategory = "ALL";
+
+    function renderCatalog() {
+      const query = searchInput.value.toLowerCase().trim();
+
+      const filtered = booksDatabase.filter(book => {
+        const matchesCategory = (activeCategory === "ALL" || book.category === activeCategory);
+        const matchesSearch = book.title.toLowerCase().includes(query) ||
+                              book.author.toLowerCase().includes(query) ||
+                              book.language.toLowerCase().includes(query);
+        return matchesCategory && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        catalogGrid.innerHTML = `<p style="grid-column: 1/-1; text-align:center; padding: 3rem; color: var(--slate);">No books found matching your filter criteria.</p>`;
+        return;
+      }
+
+      catalogGrid.innerHTML = filtered.map(book => {
+        const previewUrl = `https://drive.google.com/file/d/${book.driveId}/preview`;
+        const downloadUrl = `https://drive.google.com/uc?export=download&id=${book.driveId}`;
+
+        return `
+          <article class="book-card">
+            <div>
+              <div class="card-top">
+                <span class="book-tag">${book.category}</span>
+                <button class="btn-delete-card" onclick="deleteBook('${book.id}')" title="Delete Book">&times;</button>
+              </div>
+              <h2 class="book-title">${book.title}</h2>
+              <p class="book-author">${book.author}</p>
+            </div>
+            <div>
+              <div class="book-meta">
+                <span>${book.language || 'English'}</span>
+                <span>${book.pages || 'Full Text'}</span>
+              </div>
+              <div class="btn-group">
+                <button class="btn btn-read" onclick="openReader('${book.title.replace(/'/g, "\\'")}', '${previewUrl}')">Read Online</button>
+                <a class="btn btn-download" href="${downloadUrl}" target="_blank">Download</a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Delete Book
+    window.deleteBook = function(id) {
+      if (confirm("Remove this book from the digital catalog?")) {
+        booksDatabase = booksDatabase.filter(b => b.id !== id);
+        saveBooks(booksDatabase);
+        renderCatalog();
+      }
+    };
+
+    // Add Book Form Handling
+    const addModal = document.getElementById('addBookModal');
+    const openAddBtn = document.getElementById('openAddModalBtn');
+    const closeAddBtn = document.getElementById('closeAddModalBtn');
+    const addForm = document.getElementById('addBookForm');
+
+    openAddBtn.addEventListener('click', () => addModal.showModal());
+    closeAddBtn.addEventListener('click', () => addModal.close());
+
+    addForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const rawDrive = document.getElementById('bookDriveInput').value;
+      const cleanId = extractDriveId(rawDrive);
+
+      const newBook = {
+        id: `bk-${Date.now()}`,
+        title: document.getElementById('bookTitle').value.trim(),
+        author: document.getElementById('bookAuthor').value.trim(),
+        category: document.getElementById('bookCategory').value,
+        language: document.getElementById('bookLanguage').value.trim() || 'English',
+        pages: document.getElementById('bookPages').value.trim() || 'Standard Edition',
+        driveId: cleanId
+      };
+
+      booksDatabase.unshift(newBook);
+      saveBooks(booksDatabase);
+      renderCatalog();
+      addForm.reset();
+      addModal.close();
+    });
+
+    // Reset Defaults
+    document.getElementById('resetDefaultBtn').addEventListener('click', () => {
+      if (confirm("Reset catalog back to standard sample books?")) {
+        booksDatabase = JSON.parse(JSON.stringify(DEFAULT_BOOKS));
+        saveBooks(booksDatabase);
+        renderCatalog();
+      }
+    });
+
+    // Modal Reader Handling
+    const readerModal = document.getElementById('readerModal');
+    const pdfFrame = document.getElementById('pdfFrame');
+    const modalTitle = document.getElementById('modalBookTitle');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+
+    window.openReader = function(title, previewUrl) {
+      modalTitle.textContent = title;
+      pdfFrame.src = previewUrl;
+      readerModal.showModal();
+    };
+
+    closeModalBtn.addEventListener('click', () => {
+      pdfFrame.src = "";
+      readerModal.close();
+    });
+
+    // Filter Buttons & Search Listeners
+    searchInput.addEventListener('input', renderCatalog);
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCategory = btn.getAttribute('data-category');
+        renderCatalog();
+      });
+    });
+
+    // Initial render
+    renderCatalog();
+  </script>
+</body>
+</html>
